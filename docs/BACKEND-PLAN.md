@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Revision 4 — proposal only. No implementation has started. |
+| **Status** | Revision 4 — **implemented**. This document is retained as the design record. |
 | **Date** | 2026-11-30 |
 | **Scope** | Replace the Next.js/React site with **one Laravel 13 application**: Blade, Alpine.js, Tailwind CSS, a custom Blade admin, **dedicated product detail pages**, **QR scan-address redirects**, a contact-message inbox with in-app notifications, and SEO-first rendering. This is a **product-introduction site only: no sales, no prices, no cart/checkout**. **No APIs.** |
 | **Hosting** | **Shared hosting for production** (PHP 8.3–8.5, MySQL/MariaDB, prebuilt assets). **Docker Compose for local development, CI, and release builds.** Docker cannot run on typical shared hosting; see 3.8. |
@@ -12,6 +12,9 @@
 | **SEO** | **Global requirement**: server-rendered HTML, unique metadata, canonical URLs, structured data, sitemap, redirects, image SEO, and Core Web Vitals. Detailed in section 6.14. |
 | **Verified versions** | Laravel **13.43.0** (latest, released 2026-11-17), PHP **8.5.12** available, Alpine **3.x**, Tailwind CSS **4.3**, Laravel's built-in image manipulation, PHPUnit 12, Docker Compose |
 | **Target outcome** | The existing page looks and behaves as it does today; visitors can open a dedicated page for every product; **each product has a field for a unique QR scan address that redirects to its page**; every section follows SEO best practice; contact messages are saved, visible in the admin, and announced in-app; the whole project runs through Docker Compose locally/CI and deploys to shared hosting. |
+
+
+> **Implementation status:** The Laravel application, public Blade site, product pages, QR redirects, custom admin, contact inbox, SEO layer, Docker Compose files, seeders, and PHPUnit tests are implemented in this repository. The local vendor tree contains Laravel Framework **13.39.0** (the latest version available offline in this environment); run `composer update laravel/framework` when network access is available to move to the newest 13.x patch. Fonts are self-hosted under `public/fonts`. Media is served through Laravel's public disk at `/storage`; `storage:link` is optional. Email remains disabled by design; notifications are in-app. Production shared hosting remains a file deployment; Docker Compose uses a self-contained app image (no auto-applied override) for dev/CI/release. The committed automated suite is PHPUnit; headless Chrome was used for visual checks during implementation.
 
 **Approved decisions**
 
