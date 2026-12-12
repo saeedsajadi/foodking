@@ -1,0 +1,17 @@
+<?php
+
+namespace App\Models;
+
+use App\Models\Concerns\Auditable;
+use App\Models\Concerns\ClearsSiteCache;
+use Illuminate\Database\Eloquent\Model;
+
+class MarqueeItem extends Model
+{
+    use Auditable;
+    use ClearsSiteCache;
+
+    protected $fillable = ['label', 'sort_order', 'is_active'];
+
+    protected $casts = ['sort_order' => 'integer', 'is_active' => 'boolean'];
+}

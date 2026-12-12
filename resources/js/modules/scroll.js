@@ -1,0 +1,143 @@
+const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
+const lerp = (from, to, t) => from + (to - from) * t;
+
+function piecewise(value, stops) {
+    for (let i = 0; i < stops.length - 1; i++) {
+        const [a, va] = stops[i];
+        const [b, vb] = stops[i + 1];
+        if (value <= b) {
+            const t = clamp((value - a) / Math.max(1, b - a));
+            return lerp(va, vb, t);
+        }
+    }
+    return stops[stops.length - 1][1];
+}
+
+export function initScrollMotion({ reduceMotion = false } = {}) {
+    const header = document.querySelector('[data-site-header]');
+    const hero = document.querySelector('[data-hero]');
+    const heroImage = document.querySelector('[data-hero-image]');
+    const heroLogo = document.querySelector('[data-hero-logo]');
+    const headerLogo = document.querySelector('[data-header-logo]');
+    const headerWordmark = document.querySelector('[data-header-wordmark]');
+    const story = document.querySelector('[data-story]');
+    const storyImage = document.querySelector('[data-story-image]');
+    const journey = document.querySelector('[data-journey]');
+    const journeyTrack = document.querySelector('[data-journey-track]');
+    const journeyProgress = document.querySelector('[data-journey-progress]');
+    const footer = document.querySelector('[data-footer]');
+    const footerLogo = document.querySelector('[data-footer-logo]');
+
+    let vh = window.innerHeight;
+    let ticking = false;
+
+    const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            entry.target.classList.toggle('is-visible', entry.isIntersecting);
+        });
+    }, { rootMargin: '-10% 0px -10% 0px', threshold: 0 });
+
+    const maskObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                maskObserver.unobserve(entry.target);
+            }
+        });
+    }, { rootMargin: '-8% 0px', threshold: 0 });
+
+    document.querySelectorAll('.reveal').forEach((el) => {
+        if (reduceMotion) {
+            el.classList.add('is-visible');
+        } else {
+            revealObserver.observe(el);
+        }
+    });
+
+    document.querySelectorAll('.mask-line > span').forEach((el) => {
+        if (reduceMotion) {
+            el.classList.add('is-visible');
+        } else {
+            maskObserver.observe(el);
+        }
+    });
+
+    const update = () => {
+        const y = window.scrollY;
+
+        if (header) {
+            const startScrolled = header.dataset.startScrolled === 'true';
+            const scrolled = startScrolled || y > 40;
+            header.dataset.scrolled = scrolled ? 'true' : 'false';
+        }
+
+        if (hero && heroLogo) {
+            const heroProgress = clamp(y / Math.max(1, hero.offsetHeight));
+            if (heroImage) {
+                heroImage.style.setProperty('--hero-image-y', `${lerp(0, 22, heroProgress)}%`);
+                heroImage.style.setProperty('--hero-image-scale', String(lerp(1.05, 1.18, heroProgress)));
+            }
+
+            const heroScale = piecewise(y, [[0, 1], [200, 0.5], [400, 0.2]]);
+            const heroX = piecewise(y, [[0, 0], [200, -22], [400, -44]]);
+            const heroY = piecewise(y, [[0, 0], [200, 5], [400, 8]]);
+            const heroOpacity = piecewise(y, [[200, 1], [400, 0]]);
+            heroLogo.style.setProperty('--hero-logo-scale', String(heroScale));
+            heroLogo.style.setProperty('--hero-logo-x', `${heroX}vw`);
+            heroLogo.style.setProperty('--hero-logo-y', `${heroY}vh`);
+            heroLogo.style.setProperty('--hero-logo-opacity', String(heroOpacity));
+
+            if (headerLogo) {
+                headerLogo.style.setProperty('--header-logo-scale', String(piecewise(y, [[0, 0.15], [200, 0.5], [400, 1]])));
+                headerLogo.style.setProperty('--header-logo-opacity', String(piecewise(y, [[0, 0], [200, 0.3], [400, 1]])));
+                headerLogo.style.setProperty('--header-logo-y', `${piecewise(y, [[0, -20], [200, -5], [400, 0]])}px`);
+            }
+            if (headerWordmark) {
+                headerWordmark.style.setProperty('--header-logo-opacity', String(piecewise(y, [[0, 0], [200, 0.3], [400, 1]])));
+                headerWordmark.style.setProperty('--header-logo-y', `${piecewise(y, [[0, -20], [200, -5], [400, 0]])}px`);
+            }
+        }
+
+        if (story && storyImage) {
+            const rect = story.getBoundingClientRect();
+            const progress = clamp((vh - rect.top) / (rect.height + vh));
+            storyImage.style.setProperty('--story-image-y', `${lerp(-12, 12, progress)}%`);
+        }
+
+        if (journey && journeyTrack) {
+            const total = Math.max(1, journey.offsetHeight - vh);
+            const journeyTop = journey.getBoundingClientRect().top + y;
+            const progress = clamp((y - journeyTop) / total);
+            if (window.innerWidth >= 768) {
+                journeyTrack.style.setProperty('--journey-x', `${lerp(0, -134, progress)}%`);
+            }
+            if (journeyProgress) {
+                journeyProgress.style.setProperty('--journey-progress', `${progress * 100}%`);
+            }
+        }
+
+        if (footer && footerLogo) {
+            const rect = footer.getBoundingClientRect();
+            const progress = clamp((vh - rect.top) / (rect.height + vh));
+            footerLogo.style.setProperty('--footer-logo-scale', String(lerp(0.5, 1, progress)));
+            footerLogo.style.setProperty('--footer-logo-opacity', String(clamp(progress * 2)));
+        }
+
+        ticking = false;
+    };
+
+    const onScroll = () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(update);
+    };
+
+    const onResize = () => {
+        vh = window.innerHeight;
+        onScroll();
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onResize);
+    update();
+}

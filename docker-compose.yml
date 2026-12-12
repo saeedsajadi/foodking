@@ -1,0 +1,77 @@
+services:
+  app:
+    build:
+      context: .
+      target: app
+      args:
+        DOCKER_REGISTRY: ${DOCKER_REGISTRY:-docker.kernel.ir}
+        DEBIAN_MIRROR: ${DEBIAN_MIRROR:-repo.iut.ac.ir}
+        NPM_REGISTRY: ${NPM_REGISTRY:-https://mirror.kargadan.ir/repository/npm-group/}
+        WWWUSER: ${WWWUSER:-1000}
+        WWWGROUP: ${WWWGROUP:-1000}
+    ports:
+      - "${APP_HOST_PORT:-8081}:80"
+    environment:
+      APP_ENV: local
+      APP_DEBUG: "true"
+      APP_URL: http://localhost:${APP_HOST_PORT:-8081}
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: foodking
+      DB_USERNAME: foodking
+      DB_PASSWORD: secret
+      CACHE_STORE: file
+      SESSION_DRIVER: file
+      QUEUE_CONNECTION: sync
+      FILESYSTEM_DISK: public
+      MAIL_MAILER: log
+    volumes:
+      - .:/var/www/html
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: ${DOCKER_REGISTRY:-docker.kernel.ir}/mysql:8.4
+    environment:
+      MYSQL_DATABASE: foodking
+      MYSQL_USER: foodking
+      MYSQL_PASSWORD: secret
+      MYSQL_ROOT_PASSWORD: root
+    volumes:
+      - db-data:/var/lib/mysql
+    ports:
+      - "${DB_HOST_PORT:-3309}:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  phpmyadmin:
+    image: ${DOCKER_REGISTRY:-docker.kernel.ir}/phpmyadmin:5-apache
+    environment:
+      PMA_HOST: db
+      PMA_PORT: 3306
+      PMA_USER: foodking
+      PMA_PASSWORD: secret
+      UPLOAD_LIMIT: 64M
+    ports:
+      - "127.0.0.1:${PMA_HOST_PORT:-8083}:80"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  node:
+    image: ${DOCKER_REGISTRY:-docker.kernel.ir}/node:24
+    working_dir: /app
+    volumes:
+      - .:/app
+    command: npm run dev -- --host 0.0.0.0
+    ports:
+      - "5173:5173"
+    profiles: ["dev"]
+
+volumes:
+  db-data:
