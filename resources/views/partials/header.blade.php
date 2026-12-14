@@ -3,7 +3,7 @@
     $logo = $settings?->logoUrl();
     $siteName = $settings?->site_name ?? 'Food King';
 @endphp
-<header data-site-header data-scrolled="{{ $headerStartsScrolled ? 'true' : 'false' }}" data-start-scrolled="{{ $headerStartsScrolled ? 'true' : 'false' }}" x-data="siteHeader" class="site-header fixed inset-x-0 top-0 z-50 border-b border-transparent transition-colors duration-500">
+<header data-section="header" data-site-header data-scrolled="{{ $headerStartsScrolled ? 'true' : 'false' }}" data-start-scrolled="{{ $headerStartsScrolled ? 'true' : 'false' }}" x-data="siteHeader" class="site-header fixed inset-x-0 top-0 z-50 border-b border-transparent transition-colors duration-500">
     <div class="mx-auto flex max-w-[110rem] items-center justify-between px-5 py-3 sm:px-8 md:py-4">
         <a href="{{ route('home') }}#top" class="group flex items-center gap-3" aria-label="{{ $siteName }} home">
             <span data-header-logo class="header-logo relative flex h-12 w-12 items-center justify-center md:h-14 md:w-14">

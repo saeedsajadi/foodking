@@ -1,5 +1,5 @@
 @if($marquee->is_active && $marqueeItems->isNotEmpty())
-    <section aria-label="What Food King stands for" class="border-y border-line bg-paper-soft py-6">
+    <section aria-label="What Food King stands for" data-section="marquee" class="border-y border-line bg-paper-soft py-6">
         <div class="flex overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
             <div class="animate-marquee flex shrink-0 items-center" style="--marquee-duration: {{ $marquee->speed_seconds }}s">
                 @foreach([0, 1] as $repeat)

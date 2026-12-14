@@ -77,6 +77,7 @@
 
                             @can('manage-settings')
                                 <a href="{{ route('admin.settings.edit') }}" class="flex items-center justify-between rounded-md px-3 py-2 {{ request()->routeIs('admin.settings.*') ? 'bg-white/10 text-gold-soft' : 'text-cream/75 hover:bg-white/5 hover:text-cream' }}"><span>Settings</span></a>
+                                <a href="{{ route('admin.theme.edit') }}" class="flex items-center justify-between rounded-md px-3 py-2 {{ request()->routeIs('admin.theme.*') ? 'bg-white/10 text-gold-soft' : 'text-cream/75 hover:bg-white/5 hover:text-cream' }}"><span>Appearance</span></a>
                             @endcan
 
                             @can('manage-users')
@@ -164,5 +165,6 @@
             </main>
         </div>
     </div>
+    @stack('scripts')
 </body>
 </html>

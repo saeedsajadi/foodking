@@ -2,7 +2,7 @@
     $logo = $settings?->logoUrl() ?? asset('images/fk-logo-full-transparent.png');
     $siteName = $settings?->site_name ?? 'Food King';
 @endphp
-<footer data-footer class="border-t border-ink-line/60 bg-ink">
+<footer data-section="footer" data-footer class="border-t border-ink-line/60 bg-ink">
     <div class="mx-auto max-w-[110rem] px-5 py-20 sm:px-8">
         <div class="grid gap-14 md:grid-cols-[1.4fr_1fr_1fr]">
             <div>

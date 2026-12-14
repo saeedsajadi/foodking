@@ -8,6 +8,7 @@ use App\Models\ContactMessage;
 use App\Models\FooterSetting;
 use App\Models\NavigationLink;
 use App\Models\SiteSetting;
+use App\Models\ThemeSetting;
 use App\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -44,8 +45,12 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('view-audit', fn (User $user) => in_array($user->role, [UserRole::SuperAdmin, UserRole::Editor], true));
 
         View::composer('layouts.site', function ($view) {
+            $theme = ThemeSetting::current();
+
             $view->with([
                 'settings' => SiteSetting::current()->load('media'),
+                'themeCss' => $theme->css(),
+                'themeMetaColor' => $theme->metaColor(),
                 'headerLinks' => NavigationLink::query()->where('location', 'header')->where('is_active', true)->orderBy('sort_order')->orderBy('id')->get(),
                 'footerLinks' => NavigationLink::query()->where('location', 'footer')->where('is_active', true)->orderBy('sort_order')->orderBy('id')->get(),
                 'footer' => FooterSetting::current(),

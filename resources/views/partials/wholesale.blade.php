@@ -1,4 +1,4 @@
-<section id="wholesale" class="border-y border-line bg-paper-soft">
+<section id="wholesale" data-section="wholesale" class="border-y border-line bg-paper-soft">
     <div class="mx-auto grid max-w-[110rem] gap-14 px-5 py-28 sm:px-8 md:py-40 lg:grid-cols-[1fr_1.1fr] lg:gap-24">
         <div>
             <x-reveal :delay="0.15">

@@ -18,6 +18,7 @@ use App\Http\Controllers\Admin\NavigationLinkController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\StoryController;
+use App\Http\Controllers\Admin\ThemeController;
 use App\Http\Controllers\Admin\TradeTermController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\WholesaleController;
@@ -114,6 +115,10 @@ Route::middleware(['auth', 'active', 'password.changed'])->group(function () {
     Route::middleware('can:manage-settings')->group(function () {
         Route::get('settings', [SettingController::class, 'edit'])->name('settings.edit');
         Route::put('settings', [SettingController::class, 'update'])->name('settings.update');
+
+        Route::get('theme', [ThemeController::class, 'edit'])->name('theme.edit');
+        Route::put('theme', [ThemeController::class, 'update'])->name('theme.update');
+        Route::delete('theme', [ThemeController::class, 'reset'])->name('theme.reset');
     });
 
     Route::middleware('can:manage-users')->group(function () {

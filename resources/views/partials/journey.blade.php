@@ -1,4 +1,4 @@
-<section id="journey" class="relative border-y border-line bg-paper-soft">
+<section id="journey" data-section="journey" class="relative border-y border-line bg-paper-soft">
     <div class="mx-auto flex w-full max-w-[110rem] items-end justify-between px-5 pb-8 pt-24 sm:px-8 md:hidden md:pt-0">
         <div>
             <x-reveal :x="-40" :delay="0.1">

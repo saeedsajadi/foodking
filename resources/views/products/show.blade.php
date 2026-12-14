@@ -19,7 +19,7 @@
         $paragraphs = $product->long_description ? preg_split('/\R{2,}/', trim($product->long_description)) : [];
     @endphp
 
-    <section class="border-b border-line bg-paper">
+    <section data-section="product" class="border-b border-line bg-paper">
         <div class="mx-auto max-w-[110rem] px-5 pb-16 pt-28 sm:px-8 md:pb-24 md:pt-36">
             <nav aria-label="Breadcrumb" class="mb-10 text-xs uppercase tracking-[0.18em] text-charcoal-soft/70">
                 <ol class="flex flex-wrap items-center gap-2">
@@ -86,7 +86,7 @@
     </section>
 
     @if($related->isNotEmpty())
-        <section class="mx-auto max-w-[110rem] px-5 py-20 sm:px-8 md:py-28">
+        <section data-section="product" class="mx-auto max-w-[110rem] px-5 py-20 sm:px-8 md:py-28">
             <div class="flex items-end justify-between gap-6">
                 <div>
                     <p class="mb-4 flex items-center gap-3 text-xs font-medium uppercase tracking-[0.3em] text-gold"><span class="h-px w-8 bg-gold/60"></span>More from {{ $product->category->name }}</p>

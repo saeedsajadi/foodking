@@ -41,6 +41,7 @@
 
         <div class="flex items-center gap-3">
             <button type="submit" class="rounded-full bg-gold px-6 py-3 text-sm font-semibold uppercase tracking-[0.14em] text-ink">Save settings</button>
+            <a href="{{ route('admin.theme.edit') }}" class="rounded-full border border-line px-5 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-charcoal-soft hover:border-gold hover:text-gold">Appearance</a>
             <a href="{{ route('home') }}" target="_blank" class="text-xs font-semibold uppercase tracking-[0.12em] text-charcoal-soft hover:text-gold">View site &nearr;</a>
         </div>
     </form>

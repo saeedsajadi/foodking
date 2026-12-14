@@ -10,7 +10,7 @@
     @endphp
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#fbf8f3">
+    <meta name="theme-color" content="{{ $themeMetaColor ?? '#fbf8f3' }}">
     <script>document.documentElement.classList.add('js');</script>
     <title>{{ $title }}</title>
     <meta name="description" content="{{ $description }}">
@@ -46,6 +46,9 @@
     @endforeach
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('head')
+    @if(!empty($themeCss))
+        <style id="fk-theme">{!! $themeCss !!}</style>
+    @endif
 </head>
 <body class="antialiased bg-paper text-charcoal font-body">
     <div id="fk-cursor" data-hidden="true" aria-hidden="true"><div class="dot"></div></div>

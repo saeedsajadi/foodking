@@ -1,7 +1,7 @@
 @php
     $storyImage = $story->mediaUrl('image', 'web') ?? asset('images/story-orchard.png');
 @endphp
-<section id="story" data-story class="relative mx-auto max-w-[110rem] border-t border-line bg-paper px-5 py-28 sm:px-8 md:py-40">
+<section id="story" data-section="story" data-story class="relative mx-auto max-w-[110rem] border-t border-line bg-paper px-5 py-28 sm:px-8 md:py-40">
     <div class="grid items-center gap-12 md:grid-cols-2 md:gap-20">
         <div class="relative">
             <div class="relative aspect-4/5 overflow-hidden rounded-sm">

@@ -5,7 +5,7 @@
         'featured' => (bool) $product->is_featured,
     ])->values();
 @endphp
-<section id="catalog" class="mx-auto max-w-[110rem] border-y border-line bg-paper px-5 py-28 sm:px-8 md:py-40">
+<section id="catalog" data-section="catalog" class="mx-auto max-w-[110rem] border-y border-line bg-paper px-5 py-28 sm:px-8 md:py-40">
     <div class="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
         <x-reveal :delay="0.1">
             <div>
