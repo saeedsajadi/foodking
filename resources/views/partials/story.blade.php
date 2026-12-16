@@ -10,7 +10,7 @@
                 </div>
                 <div class="absolute inset-0 ring-1 ring-inset ring-charcoal/10"></div>
             </div>
-            <x-reveal :delay="0.1" :x="40" class="absolute -bottom-8 -right-4 hidden rounded-sm border border-gold/40 bg-ink/90 px-8 py-6 backdrop-blur sm:block">
+            <x-reveal :delay="0.1" :x="40" class="absolute -bottom-6 right-2 rounded-sm border border-gold/40 bg-ink/90 px-5 py-4 backdrop-blur sm:-bottom-8 sm:-right-4 sm:px-8 sm:py-6">
                 <p class="font-display text-3xl font-semibold text-gold-soft">{{ $story->badge_title }}</p>
                 <p class="mt-1 text-xs uppercase tracking-[0.24em] text-cream/70">{{ $story->badge_subtitle }}</p>
             </x-reveal>
