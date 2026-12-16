@@ -96,7 +96,7 @@
             </div>
             <div class="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach($related as $relatedProduct)
-                    <x-product-card :product="$relatedProduct" :cta-label="$siteCatalog->product_cta_label" />
+                    <x-product-card :product="$relatedProduct" />
                 @endforeach
             </div>
         </section>

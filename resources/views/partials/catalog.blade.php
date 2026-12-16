@@ -33,11 +33,10 @@
             <button type="button" @click="setFilter('all')" :class="active === 'all' ? 'border-gold bg-gold text-ink' : 'border-line text-charcoal-soft hover:border-charcoal/40 hover:text-charcoal'" class="min-h-10 rounded-full border px-4 py-2 text-xs font-medium uppercase tracking-[0.16em] transition-all duration-300">{{ $catalog->all_filter_label }}</button>
         </div>
 
-        <div class="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div class="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5 lg:grid-cols-5">
             @foreach($products as $product)
                 <x-product-card
                     :product="$product"
-                    :cta-label="$catalog->product_cta_label"
                     x-show="isVisible('{{ $product->category->slug }}', {{ $product->is_featured ? 'true' : 'false' }})"
                     x-transition.opacity.duration.300ms
                 />

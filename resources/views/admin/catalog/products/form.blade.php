@@ -19,7 +19,7 @@
                     <x-admin.field name="slug" label="Slug" :value="$product->slug" help="Leave blank to generate from the name. Used in /products/{slug}." />
                 </div>
                 <x-admin.select name="category_id" label="Category" :options="$categoryOptions" :selected="$product->category_id" required />
-                <x-admin.textarea name="description" label="Short description" :value="$product->description" :rows="3" required help="Used on cards and as the meta-description fallback." />
+                <x-admin.textarea name="description" label="Short description" :value="$product->description" :rows="3" required help="Used on product pages and as the meta-description fallback." />
                 <x-admin.textarea name="long_description" label="Product page description" :value="$product->long_description" :rows="7" help="Optional long copy. Separate paragraphs with a blank line." />
                 <div class="grid gap-5 sm:grid-cols-2">
                     <x-admin.field name="origin" label="Origin" :value="$product->origin" />
