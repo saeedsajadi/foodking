@@ -29,7 +29,21 @@ export function initScrollMotion({ reduceMotion = false } = {}) {
     const footerLogo = document.querySelector('[data-footer-logo]');
 
     let vh = window.innerHeight;
+    let journeyTravel = 0;
     let ticking = false;
+
+    const measureJourney = () => {
+        if (!journey || !journeyTrack) return;
+
+        if (window.innerWidth < 768) {
+            journey.style.height = '';
+            journeyTravel = 0;
+            return;
+        }
+
+        journeyTravel = Math.max(0, journeyTrack.offsetWidth - window.innerWidth);
+        journey.style.height = `${vh + journeyTravel}px`;
+    };
 
     const revealObserver = new IntersectionObserver((entries) => {
         entries.forEach((entry) => {
@@ -109,7 +123,7 @@ export function initScrollMotion({ reduceMotion = false } = {}) {
             const journeyTop = journey.getBoundingClientRect().top + y;
             const progress = clamp((y - journeyTop) / total);
             if (window.innerWidth >= 768) {
-                journeyTrack.style.setProperty('--journey-x', `${lerp(0, -134, progress)}%`);
+                journeyTrack.style.setProperty('--journey-x', `${-journeyTravel * progress}px`);
             }
             if (journeyProgress) {
                 journeyProgress.style.setProperty('--journey-progress', `${progress * 100}%`);
@@ -134,10 +148,12 @@ export function initScrollMotion({ reduceMotion = false } = {}) {
 
     const onResize = () => {
         vh = window.innerHeight;
+        measureJourney();
         onScroll();
     };
 
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onResize);
+    measureJourney();
     update();
 }

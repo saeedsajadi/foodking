@@ -33,7 +33,7 @@
         @endforeach
     </div>
 
-    <div data-journey class="relative hidden h-[380vh] md:block">
+    <div data-journey class="relative hidden h-svh md:block">
         <div class="sticky top-0 flex h-svh flex-col overflow-hidden">
             <div class="mx-auto flex w-full max-w-[110rem] items-end justify-between px-5 pb-8 pt-24 sm:px-8">
                 <div>
@@ -55,7 +55,7 @@
             </div>
 
             <div class="relative flex flex-1 items-center">
-                <div data-journey-track class="journey-track flex h-full items-center gap-6 px-5 sm:gap-8 sm:px-8">
+                <div data-journey-track class="journey-track flex h-full w-max shrink-0 items-center gap-6 px-5 sm:gap-8 sm:px-8">
                     @foreach($steps as $step)
                         @php $src = $step->mediaUrl('image', 'web') ?? asset('images/journey-groves.png'); @endphp
                         <article class="relative h-[62vh] w-[62vw] shrink-0 overflow-hidden rounded-sm lg:w-[46vw]">

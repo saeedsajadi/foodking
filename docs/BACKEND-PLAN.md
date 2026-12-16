@@ -1657,8 +1657,8 @@ Exact values are taken from the current components (0→22% image translate, 1.0
 
 ### 6.7 Journey horizontal scroll
 
-- Desktop only (`md` and up): outer section `h-[380vh]`, inner sticky `h-svh`.
-- Scroll progress from the section start to `320% end` translates the track from `0%` to `−134%`.
+- Desktop only (`md` and up): outer section height is set by the scroll module to `100vh + horizontal travel` (where travel is the max-content track width minus the viewport width), inner sticky `h-svh`.
+- Scroll progress from the section start to the end translates the track from `0` to `−travel` px, so the last card lands with matching trailing padding and the section ends immediately after the track completes.
 - Progress bar width `0% → 100%`.
 - Mobile: the existing vertical stack, no JS.
 - The scroll module disables the desktop transform below `md` and on reduced motion.
