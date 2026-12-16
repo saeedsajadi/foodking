@@ -28,10 +28,11 @@ export function initScrollMotion({ reduceMotion = false } = {}) {
     const footer = document.querySelector('[data-footer]');
     const footerLogo = document.querySelector('[data-footer-logo]');
 
-    const supportsScrollTimeline = typeof CSS !== 'undefined'
-        && typeof CSS.supports === 'function'
-        && CSS.supports('animation-timeline', 'scroll()');
+    const supportsStyles = typeof CSS !== 'undefined' && typeof CSS.supports === 'function';
+    const supportsScrollTimeline = supportsStyles && CSS.supports('animation-timeline', 'scroll()');
+    const supportsViewTimeline = supportsStyles && CSS.supports('animation-timeline', 'view()');
     const useNativeLogoAnimation = !reduceMotion && supportsScrollTimeline;
+    const useNativeFooterAnimation = !reduceMotion && supportsViewTimeline;
     const shouldSmoothScroll = !useNativeLogoAnimation
         && window.matchMedia('(pointer: coarse)').matches;
 
@@ -140,11 +141,13 @@ export function initScrollMotion({ reduceMotion = false } = {}) {
             }
         }
 
-        if (footer && footerLogo) {
-            const rect = footer.getBoundingClientRect();
-            const progress = clamp((vh - rect.top) / (rect.height + vh));
-            footerLogo.style.setProperty('--footer-logo-scale', String(lerp(0.5, 1, progress)));
-            footerLogo.style.setProperty('--footer-logo-opacity', String(clamp(progress * 2)));
+        if (footer && footerLogo && !useNativeFooterAnimation) {
+            const anchor = footerLogo.parentElement ?? footerLogo;
+            const rect = anchor.getBoundingClientRect();
+            const progress = clamp((vh - rect.top) / Math.max(1, rect.height));
+            footerLogo.style.setProperty('--footer-logo-scale', String(lerp(0.35, 1, progress)));
+            footerLogo.style.setProperty('--footer-logo-opacity', String(progress));
+            footerLogo.style.setProperty('--footer-logo-y', `${lerp(48, 0, progress)}px`);
         }
     };
 

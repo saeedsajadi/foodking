@@ -227,9 +227,28 @@
 }
 
 .footer-logo {
-    transform: scale(var(--footer-logo-scale, 0.5));
+    transform: translate3d(0, var(--footer-logo-y, 48px), 0) scale(var(--footer-logo-scale, 0.35));
     opacity: var(--footer-logo-opacity, 0);
     will-change: transform, opacity;
+}
+
+@keyframes footer-logo-scroll {
+    0% {
+        transform: translate3d(0, 48px, 0) scale(0.35);
+        opacity: 0;
+    }
+    100% {
+        transform: translate3d(0, 0, 0) scale(1);
+        opacity: 1;
+    }
+}
+
+@supports (animation-timeline: view()) {
+    .footer-logo {
+        animation: footer-logo-scroll linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 100%;
+    }
 }
 
 .cursor-none-lg,
@@ -281,6 +300,7 @@
     .hero-logo,
     .header-logo,
     .header-wordmark,
+    .footer-logo,
     .journey-track {
         animation: none !important;
     }

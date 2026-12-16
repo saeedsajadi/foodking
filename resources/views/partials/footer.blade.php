@@ -40,9 +40,9 @@
             </div>
         </div>
 
-        <div class="mt-16 overflow-hidden">
+        <div class="mt-16">
             <div data-footer-logo class="footer-logo flex justify-center">
-                <img src="{{ $logo }}" alt="{{ $settings?->logo_alt ?? 'Food King crest' }}" width="448" height="448" class="h-[28rem] w-[28rem] object-contain drop-shadow-[0_4px_20px_rgba(40,10,10,0.4)]">
+                <img src="{{ $logo }}" alt="{{ $settings?->logo_alt ?? 'Food King crest' }}" width="448" height="448" class="h-[min(28rem,88vw)] w-[min(28rem,88vw)] object-contain drop-shadow-[0_4px_20px_rgba(40,10,10,0.4)]">
             </div>
         </div>
 

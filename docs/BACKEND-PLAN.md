@@ -1620,7 +1620,7 @@ The QR code printed on a product contains a URL or path. That address is stored 
 | `MaskText` word-by-word reveal | Blade splits words; CSS overflow/translate; observer + stagger delay |
 | Story image parallax | Section scroll progress → translateY |
 | Journey horizontal scroll (desktop) | Sticky section + scroll progress → translateX track; progress bar |
-| Footer logo scale/opacity | IntersectionObserver + scroll progress |
+| Footer logo scale/opacity/rise | Native CSS `view()` timeline (`entry 0%–100%`); JS fallback using the logo wrapper's layout box when unsupported |
 | Marquee | Existing CSS `@keyframes marquee-x`; duplicated items |
 | Catalog filtering | Alpine filters server-rendered cards by `data-category`/`data-featured` |
 | Catalog layout/exit animation | CSS opacity/transform; optional small FLIP helper for position changes |
@@ -1648,7 +1648,7 @@ All components are registered in `resources/js/app.js` before `Alpine.start()`.
 A single `resources/js/modules/scroll.js` uses one `requestAnimationFrame` loop and `IntersectionObserver`:
 
 - reads `window.scrollY` and cached element offsets (recalculated on resize);
-- hero/header logo fly animation uses native CSS scroll-driven animations when supported (compositor-synced on iOS Safari), otherwise falls back to CSS custom properties with eased touch-scroll smoothing;
+- hero/header logo fly and footer logo reveal animations use native CSS scroll-driven animations (`scroll()` / `view()`) when supported (compositor-synced on iOS Safari), otherwise fall back to CSS custom properties with eased touch-scroll smoothing;
 - writes CSS custom properties/transforms (`--hero-image-y`, `--hero-image-scale`, `--story-image-y`, `--journey-x`, `--journey-progress`, `--footer-logo-scale`, and logo variables only in the fallback path);
 - uses passive scroll listeners and `will-change` sparingly;
 - respects `prefers-reduced-motion` (no parallax/smooth scroll; reveals still appear without motion);
