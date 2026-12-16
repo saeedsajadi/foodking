@@ -144,6 +144,74 @@
     will-change: transform, opacity;
 }
 
+/* Native scroll-driven logo fly animation. Keeps the hero logo, header logo
+   and wordmark locked to the scroll compositor instead of updating on the main
+   thread, which removes stepping during touch momentum scrolling on iOS. */
+@keyframes hero-logo-scroll {
+    0% {
+        transform: translate3d(0, 0, 0) scale(1);
+        opacity: 1;
+    }
+    50% {
+        transform: translate3d(-22vw, 5vh, 0) scale(0.5);
+        opacity: 1;
+    }
+    100% {
+        transform: translate3d(-44vw, 8vh, 0) scale(0.2);
+        opacity: 0;
+    }
+}
+
+@keyframes header-logo-scroll {
+    0% {
+        transform: translate3d(0, -20px, 0) scale(0.15);
+        opacity: 0;
+    }
+    50% {
+        transform: translate3d(0, -5px, 0) scale(0.5);
+        opacity: 0.3;
+    }
+    100% {
+        transform: translate3d(0, 0, 0) scale(1);
+        opacity: 1;
+    }
+}
+
+@keyframes header-wordmark-scroll {
+    0% {
+        transform: translate3d(0, -20px, 0);
+        opacity: 0;
+    }
+    50% {
+        transform: translate3d(0, -5px, 0);
+        opacity: 0.3;
+    }
+    100% {
+        transform: translate3d(0, 0, 0);
+        opacity: 1;
+    }
+}
+
+@supports (animation-timeline: scroll()) {
+    .hero-logo {
+        animation: hero-logo-scroll linear both;
+        animation-timeline: scroll(root block);
+        animation-range: 0px 400px;
+    }
+
+    .site-header:not([data-start-scrolled='true']) .header-logo {
+        animation: header-logo-scroll linear both;
+        animation-timeline: scroll(root block);
+        animation-range: 0px 400px;
+    }
+
+    .site-header:not([data-start-scrolled='true']) .header-wordmark {
+        animation: header-wordmark-scroll linear both;
+        animation-timeline: scroll(root block);
+        animation-range: 0px 400px;
+    }
+}
+
 .story-image {
     transform: translate3d(0, var(--story-image-y, -12%), 0);
     will-change: transform;
@@ -210,6 +278,13 @@
         opacity: 1 !important;
     }
 
+    .hero-logo,
+    .header-logo,
+    .header-wordmark,
+    .journey-track {
+        animation: none !important;
+    }
+
     html {
         scroll-behavior: auto !important;
     }
@@ -233,6 +308,15 @@
     background: color-mix(in oklab, var(--color-paper) 88%, transparent);
     backdrop-filter: blur(12px);
     border-bottom-color: var(--color-line);
+}
+@media (max-width: 767px) {
+    /* Backdrop blur on a fixed header over scrolling content is expensive on
+       iOS Safari; the near-opaque paper colour reads the same without it. */
+    .site-header[data-scrolled='true'] {
+        background: var(--color-paper);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
 }
 .site-header[data-scrolled='true'] .site-nav-link {
     color: color-mix(in oklab, var(--color-charcoal) 70%, transparent);

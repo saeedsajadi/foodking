@@ -1615,7 +1615,7 @@ The QR code printed on a product contains a URL or path. That address is stored 
 | Header scrolled state / logo animation | Alpine/vanilla scroll listener; CSS variables/transforms |
 | Hero auto-advance 5 s + arrows | Alpine carousel with `setInterval`, pause on hover/focus |
 | Hero image parallax/scale | Scroll progress → CSS transform on the image wrapper |
-| Hero logo fly-to-header | Scroll progress 0–400 → scale/x/y/opacity CSS variables |
+| Hero logo fly-to-header | Native CSS `scroll()` timeline (`animation-range: 0–400px`); JS CSS-variable fallback with coarse-pointer smoothing when unsupported |
 | `Reveal` (opacity/y/x/scale, in-view) | `.reveal` CSS + `IntersectionObserver` toggling `is-visible` |
 | `MaskText` word-by-word reveal | Blade splits words; CSS overflow/translate; observer + stagger delay |
 | Story image parallax | Section scroll progress → translateY |
@@ -1648,7 +1648,8 @@ All components are registered in `resources/js/app.js` before `Alpine.start()`.
 A single `resources/js/modules/scroll.js` uses one `requestAnimationFrame` loop and `IntersectionObserver`:
 
 - reads `window.scrollY` and cached element offsets (recalculated on resize);
-- writes CSS custom properties/transforms (`--hero-logo-scale`, `--hero-logo-x`, `--hero-logo-y`, `--header-logo-scale`, `--story-image-y`, `--journey-x`, `--journey-progress`, `--footer-logo-scale`);
+- hero/header logo fly animation uses native CSS scroll-driven animations when supported (compositor-synced on iOS Safari), otherwise falls back to CSS custom properties with eased touch-scroll smoothing;
+- writes CSS custom properties/transforms (`--hero-image-y`, `--hero-image-scale`, `--story-image-y`, `--journey-x`, `--journey-progress`, `--footer-logo-scale`, and logo variables only in the fallback path);
 - uses passive scroll listeners and `will-change` sparingly;
 - respects `prefers-reduced-motion` (no parallax/smooth scroll; reveals still appear without motion);
 - cleans up on `pagehide`.

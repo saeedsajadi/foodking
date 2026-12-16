@@ -28,9 +28,20 @@ export function initScrollMotion({ reduceMotion = false } = {}) {
     const footer = document.querySelector('[data-footer]');
     const footerLogo = document.querySelector('[data-footer-logo]');
 
+    const supportsScrollTimeline = typeof CSS !== 'undefined'
+        && typeof CSS.supports === 'function'
+        && CSS.supports('animation-timeline', 'scroll()');
+    const useNativeLogoAnimation = !reduceMotion && supportsScrollTimeline;
+    const shouldSmoothScroll = !useNativeLogoAnimation
+        && window.matchMedia('(pointer: coarse)').matches;
+
     let vh = window.innerHeight;
     let journeyTravel = 0;
     let ticking = false;
+    let targetY = window.scrollY;
+    let currentY = targetY;
+    let smoothRaf = 0;
+    let lastFrameTime = 0;
 
     const measureJourney = () => {
         if (!journey || !journeyTrack) return;
@@ -76,9 +87,7 @@ export function initScrollMotion({ reduceMotion = false } = {}) {
         }
     });
 
-    const update = () => {
-        const y = window.scrollY;
-
+    const render = (y) => {
         if (header) {
             const startScrolled = header.dataset.startScrolled === 'true';
             const scrolled = startScrolled || y > 40;
@@ -92,23 +101,25 @@ export function initScrollMotion({ reduceMotion = false } = {}) {
                 heroImage.style.setProperty('--hero-image-scale', String(lerp(1.05, 1.18, heroProgress)));
             }
 
-            const heroScale = piecewise(y, [[0, 1], [200, 0.5], [400, 0.2]]);
-            const heroX = piecewise(y, [[0, 0], [200, -22], [400, -44]]);
-            const heroY = piecewise(y, [[0, 0], [200, 5], [400, 8]]);
-            const heroOpacity = piecewise(y, [[200, 1], [400, 0]]);
-            heroLogo.style.setProperty('--hero-logo-scale', String(heroScale));
-            heroLogo.style.setProperty('--hero-logo-x', `${heroX}vw`);
-            heroLogo.style.setProperty('--hero-logo-y', `${heroY}vh`);
-            heroLogo.style.setProperty('--hero-logo-opacity', String(heroOpacity));
+            if (!useNativeLogoAnimation) {
+                const heroScale = piecewise(y, [[0, 1], [200, 0.5], [400, 0.2]]);
+                const heroX = piecewise(y, [[0, 0], [200, -22], [400, -44]]);
+                const heroY = piecewise(y, [[0, 0], [200, 5], [400, 8]]);
+                const heroOpacity = piecewise(y, [[200, 1], [400, 0]]);
+                heroLogo.style.setProperty('--hero-logo-scale', String(heroScale));
+                heroLogo.style.setProperty('--hero-logo-x', `${heroX}vw`);
+                heroLogo.style.setProperty('--hero-logo-y', `${heroY}vh`);
+                heroLogo.style.setProperty('--hero-logo-opacity', String(heroOpacity));
 
-            if (headerLogo) {
-                headerLogo.style.setProperty('--header-logo-scale', String(piecewise(y, [[0, 0.15], [200, 0.5], [400, 1]])));
-                headerLogo.style.setProperty('--header-logo-opacity', String(piecewise(y, [[0, 0], [200, 0.3], [400, 1]])));
-                headerLogo.style.setProperty('--header-logo-y', `${piecewise(y, [[0, -20], [200, -5], [400, 0]])}px`);
-            }
-            if (headerWordmark) {
-                headerWordmark.style.setProperty('--header-logo-opacity', String(piecewise(y, [[0, 0], [200, 0.3], [400, 1]])));
-                headerWordmark.style.setProperty('--header-logo-y', `${piecewise(y, [[0, -20], [200, -5], [400, 0]])}px`);
+                if (headerLogo) {
+                    headerLogo.style.setProperty('--header-logo-scale', String(piecewise(y, [[0, 0.15], [200, 0.5], [400, 1]])));
+                    headerLogo.style.setProperty('--header-logo-opacity', String(piecewise(y, [[0, 0], [200, 0.3], [400, 1]])));
+                    headerLogo.style.setProperty('--header-logo-y', `${piecewise(y, [[0, -20], [200, -5], [400, 0]])}px`);
+                }
+                if (headerWordmark) {
+                    headerWordmark.style.setProperty('--header-logo-opacity', String(piecewise(y, [[0, 0], [200, 0.3], [400, 1]])));
+                    headerWordmark.style.setProperty('--header-logo-y', `${piecewise(y, [[0, -20], [200, -5], [400, 0]])}px`);
+                }
             }
         }
 
@@ -120,8 +131,7 @@ export function initScrollMotion({ reduceMotion = false } = {}) {
 
         if (journey && journeyTrack) {
             const total = Math.max(1, journey.offsetHeight - vh);
-            const journeyTop = journey.getBoundingClientRect().top + y;
-            const progress = clamp((y - journeyTop) / total);
+            const progress = clamp(-journey.getBoundingClientRect().top / total);
             if (window.innerWidth >= 768) {
                 journeyTrack.style.setProperty('--journey-x', `${-journeyTravel * progress}px`);
             }
@@ -136,24 +146,72 @@ export function initScrollMotion({ reduceMotion = false } = {}) {
             footerLogo.style.setProperty('--footer-logo-scale', String(lerp(0.5, 1, progress)));
             footerLogo.style.setProperty('--footer-logo-opacity', String(clamp(progress * 2)));
         }
+    };
 
-        ticking = false;
+    const smoothStep = (time) => {
+        const delta = lastFrameTime ? Math.min(50, time - lastFrameTime) : 16.67;
+        lastFrameTime = time;
+
+        const alpha = 1 - Math.exp(-delta / 90);
+        currentY += (targetY - currentY) * alpha;
+        const settled = Math.abs(targetY - currentY) < 0.1;
+
+        if (settled) {
+            currentY = targetY;
+        }
+
+        render(currentY);
+
+        if (settled) {
+            smoothRaf = 0;
+            lastFrameTime = 0;
+            return;
+        }
+
+        smoothRaf = requestAnimationFrame(smoothStep);
     };
 
     const onScroll = () => {
+        if (shouldSmoothScroll) {
+            targetY = window.scrollY;
+            if (!smoothRaf) {
+                lastFrameTime = 0;
+                smoothRaf = requestAnimationFrame(smoothStep);
+            }
+            return;
+        }
+
         if (ticking) return;
         ticking = true;
-        requestAnimationFrame(update);
+        requestAnimationFrame(() => {
+            render(window.scrollY);
+            ticking = false;
+        });
     };
 
     const onResize = () => {
         vh = window.innerHeight;
         measureJourney();
+
+        if (shouldSmoothScroll) {
+            if (smoothRaf) {
+                cancelAnimationFrame(smoothRaf);
+                smoothRaf = 0;
+            }
+            lastFrameTime = 0;
+            targetY = window.scrollY;
+            currentY = targetY;
+            render(currentY);
+            return;
+        }
+
         onScroll();
     };
 
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onResize);
     measureJourney();
-    update();
+    targetY = window.scrollY;
+    currentY = targetY;
+    render(currentY);
 }
