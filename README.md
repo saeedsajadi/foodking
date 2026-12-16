@@ -11,7 +11,7 @@ A single Laravel 13 application for the Food King product-introduction site. Bla
 - Custom Blade admin for all sections, products, categories, media, settings, users, and audit log.
 - SEO: per-page metadata, canonical URLs, OpenGraph/Twitter, sitemap, robots, slug/QR redirects, image alt text, hidden home H1, and no `offers`/price/availability schema.
 - Docker Compose for local development/CI; shared-hosting build artifacts via `make release`.
-- Self-hosted Playfair Display and Inter fonts in `public/fonts` (no external font request).
+- Self-hosted fonts in `public/fonts` (no external font request), with global and per-section font selection in Admin → Appearance.
 
 ## Local setup (without Docker)
 
@@ -36,20 +36,25 @@ Default local account from `ADMIN_EMAIL` / `ADMIN_PASSWORD` in `.env` (defaults:
 ## Docker Compose
 
 ```bash
-make up          # or: docker compose up -d --build
+make up          # starts the stack; builds the image only if it does not exist yet
 docker compose exec app php artisan migrate --seed
 ```
 
-The app is available at `http://localhost:8081`. MySQL is exposed on `3309` for local tools. Both host ports are configurable with `APP_HOST_PORT` and `DB_HOST_PORT` if they are already taken.
+The app is available at `http://localhost:${APP_HOST_PORT:-8081}` (`APP_HOST_PORT` is configurable in `.env`; the local `.env` in this repository uses `8091`). MySQL is exposed on `3309` for local tools. Both host ports are configurable with `APP_HOST_PORT` and `DB_HOST_PORT` if they are already taken.
 
-phpMyAdmin is available at `http://localhost:8083` and is bound to `127.0.0.1` only. It opens pre-authenticated as the `foodking` database user (`foodking` / `secret`); use `root` / `root` for full server access. Override the port with `PMA_HOST_PORT`. The `node` service is behind the `dev` profile; use `docker compose --profile dev up node` for the Vite dev server.
+phpMyAdmin is available at `http://localhost:8083` and is bound to `127.0.0.1` only. It opens pre-authenticated as the `foodking` database user (`foodking` / `secret`); use `root` / `root` for full server access. Override the port with `PMA_HOST_PORT`.
 
-The whole project is bind-mounted at `/var/www/html`, so code, view, and config changes take effect immediately without rebuilding (OPcache timestamp validation is enabled in the image). The image only provides the PHP/Apache runtime, `vendor/`, and a prebuilt `public/build` fallback; if you change CSS/JS, rebuild assets with `npm run build` or run the `node` dev service.
+The image contains only the PHP/Apache runtime and Composer. It does not copy the application source, `vendor/`, or compiled assets, so rebuilds are not needed for code changes:
 
-The image runs Apache as a user matching your host UID/GID so the bind-mounted project stays writable. `make up` exports `WWWUSER`/`WWWGROUP` from `id`; when calling Compose directly, override them if your UID is not `1000`:
+- The whole project is bind-mounted at `/var/www/html`; PHP, Blade, route, and config edits apply immediately (OPcache timestamp validation is enabled).
+- `vendor/` is a named Docker volume. The entrypoint runs `composer install` automatically on first start or when `composer.json`/`composer.lock` changes, so dependency updates do not require an image rebuild.
+- `node_modules/` is a named Docker volume for the `node` service. Start the Vite dev server with `make dev` (or `docker compose --profile dev up node`) for live CSS/JS updates with HMR, or run `make assets` to build `public/build` without rebuilding the PHP image.
+- Use `make build` only when `Dockerfile`, system packages, or the PHP/Apache configuration change.
+
+The image runs Apache as a user matching your host UID/GID so the bind-mounted project stays writable. `make` exports `WWWUSER`/`WWWGROUP` from `id`; when calling Compose directly, override them if your UID is not `1000`:
 
 ```bash
-WWWUSER=$(id -u) WWWGROUP=$(id -g) docker compose up -d --build
+WWWUSER=$(id -u) WWWGROUP=$(id -g) docker compose up -d
 ```
 
 > **Shared hosting note:** Docker Compose is for development/CI/release builds. Typical shared hosting cannot run Docker; production is a file deployment. If you require Docker in production, use a VPS/container host.
@@ -63,17 +68,17 @@ Docker Hub, Packagist, npm, and Debian's default apt repositories are not reliab
 | Docker base images | `docker.kernel.ir` | `DOCKER_REGISTRY=docker.io docker compose build` |
 | Debian apt | `repo.iut.ac.ir` | `DEBIAN_MIRROR=deb.debian.org` build arg |
 | Composer / Packagist | `mirror.kargadan.ir/repository/composer-jamko` | Edit `repositories` in `composer.json` |
-| npm | `mirror.kargadan.ir/repository/npm-group/` | `NPM_REGISTRY=...` build arg, or `.npmrc` for local installs |
+| npm | `mirror.kargadan.ir/repository/npm-group/` | `NPM_REGISTRY=...` environment variable for the `node` service, or `.npmrc` for local installs |
 
-The Dockerfile rewrites the base image's apt sources to the Iranian Debian mirror before `apt-get update`, prefixes all `FROM`/Compose images with `docker.kernel.ir`, and passes the npm registry to `npm install`. Composer reads the mirror directly from `composer.json`, including package archives, so no GitHub access is required.
+The Dockerfile rewrites the base image's apt sources to the Iranian Debian mirror before `apt-get update` and prefixes all `FROM`/Compose images with `docker.kernel.ir`. The `node` service receives the npm registry through `NPM_REGISTRY`. Composer reads the mirror directly from `composer.json`, including package archives, so no GitHub access is required.
 
-Outside Iran you can build against the upstream registries:
+Outside Iran you can build and run against the upstream registries:
 
 ```bash
 DOCKER_REGISTRY=docker.io \
 DEBIAN_MIRROR=deb.debian.org \
 NPM_REGISTRY=https://registry.npmjs.org/ \
-docker compose build
+docker compose up -d
 ```
 
 To go back to the official Packagist repository, remove the two entries from `repositories` in `composer.json`.

@@ -5,28 +5,14 @@
 # if you build outside Iran.
 ARG DOCKER_REGISTRY=docker.kernel.ir
 
-FROM ${DOCKER_REGISTRY}/node:24 AS assets
-ARG NPM_REGISTRY=https://mirror.kargadan.ir/repository/npm-group/
-WORKDIR /app
-COPY package.json ./
-RUN npm install --registry="${NPM_REGISTRY}" --no-audit --no-fund
-COPY vite.config.js ./
-COPY resources ./resources
-RUN npm run build
-
-FROM ${DOCKER_REGISTRY}/composer:2 AS vendor
-WORKDIR /app
-COPY composer.json ./
-# composer.json points Packagist at the Iranian Composer mirror.
-# Dev dependencies are kept so `docker compose exec app php artisan test` works.
-RUN composer install --no-interaction --prefer-dist --optimize-autoloader --no-scripts
+FROM ${DOCKER_REGISTRY}/composer:2 AS composer
 
 FROM ${DOCKER_REGISTRY}/php:8.4-apache AS app
 
 # Use an Iranian Debian mirror for apt so image builds work under sanctions.
 ARG DEBIAN_MIRROR=repo.iut.ac.ir
-# Match the container user to the host user so the bind-mounted storage/ directory
-# stays writable by Apache. Override with WWWUSER/WWWGROUP when your UID is not 1000.
+# Match the container user to the host user so bind-mounted files stay writable.
+# Override with WWWUSER/WWWGROUP when your UID is not 1000.
 ARG WWWUSER=1000
 ARG WWWGROUP=1000
 
@@ -56,16 +42,18 @@ RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-av
     && sed -ri -e 's!/var/www/!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/apache2.conf /etc/apache2/conf-available/*.conf
 
 WORKDIR /var/www/html
-COPY --from=vendor /app/vendor ./vendor
-COPY --from=vendor /usr/bin/composer /usr/bin/composer
-COPY --from=assets /app/public/build ./public/build
 
-# The application source is bind-mounted at runtime (see docker-compose.yml),
-# so it is intentionally not copied into the image. The image only provides
-# the PHP/Apache runtime, dependencies, and a prebuilt asset fallback.
-RUN mkdir -p storage/app/public storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
-    && chown -R www-data:www-data storage bootstrap/cache \
-    && chmod -R ug+rwX storage bootstrap/cache
+# Composer is kept in the runtime image so dependencies can be installed into
+# the mounted vendor volume inside the container without rebuilding the image.
+COPY --from=composer /usr/bin/composer /usr/bin/composer
+
+# The application source, vendor dependencies, and compiled assets are provided
+# at runtime through bind mounts and named volumes (see docker-compose.yml).
+# Keeping them out of the image means code and dependency changes never require
+# an image rebuild.
+RUN mkdir -p storage/app/public storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache vendor \
+    && chown -R www-data:www-data storage bootstrap/cache vendor \
+    && chmod -R ug+rwX storage bootstrap/cache vendor
 
 COPY docker/php/opcache.ini /usr/local/etc/php/conf.d/99-opcache.ini
 COPY docker/apache/000-default.conf /etc/apache2/sites-available/000-default.conf

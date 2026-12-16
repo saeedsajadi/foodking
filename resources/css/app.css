@@ -42,6 +42,12 @@
         font-feature-settings: 'ss01', 'kern';
     }
 
+    /* Re-evaluate the body font inside each section so a section override of
+       --font-body applies to regular text, not only to .font-body elements. */
+    [data-section] {
+        font-family: var(--font-body);
+    }
+
     ::selection {
         background: var(--color-gold);
         color: var(--color-ink);
@@ -53,11 +59,11 @@
 }
 
 @utility font-display {
-    font-family: var(--font-display), Georgia, serif;
+    font-family: var(--font-display);
 }
 
 @utility font-body {
-    font-family: var(--font-body), system-ui, sans-serif;
+    font-family: var(--font-body);
 }
 
 @keyframes marquee-x {

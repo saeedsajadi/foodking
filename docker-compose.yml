@@ -6,7 +6,6 @@ services:
       args:
         DOCKER_REGISTRY: ${DOCKER_REGISTRY:-docker.kernel.ir}
         DEBIAN_MIRROR: ${DEBIAN_MIRROR:-repo.iut.ac.ir}
-        NPM_REGISTRY: ${NPM_REGISTRY:-https://mirror.kargadan.ir/repository/npm-group/}
         WWWUSER: ${WWWUSER:-1000}
         WWWGROUP: ${WWWGROUP:-1000}
     ports:
@@ -27,7 +26,11 @@ services:
       FILESYSTEM_DISK: public
       MAIL_MAILER: log
     volumes:
+      # Application source is mounted from the host so edits apply immediately.
       - .:/var/www/html
+      # Dependencies live in named volumes, not in the image: they survive
+      # `docker compose down` and can be updated without rebuilding the image.
+      - vendor:/var/www/html/vendor
     depends_on:
       db:
         condition: service_healthy
@@ -66,12 +69,21 @@ services:
   node:
     image: ${DOCKER_REGISTRY:-docker.kernel.ir}/node:24
     working_dir: /app
+    environment:
+      WWWUSER: ${WWWUSER:-1000}
+      WWWGROUP: ${WWWGROUP:-1000}
+      NPM_CONFIG_REGISTRY: ${NPM_REGISTRY:-https://mirror.kargadan.ir/repository/npm-group/}
     volumes:
       - .:/app
-    command: npm run dev -- --host 0.0.0.0
+      - node_modules:/app/node_modules
+      - ./docker/node/entrypoint.sh:/usr/local/bin/node-entrypoint.sh:ro
+    entrypoint: ["sh", "/usr/local/bin/node-entrypoint.sh"]
+    command: ["npm", "run", "dev", "--", "--host", "0.0.0.0"]
     ports:
       - "5173:5173"
     profiles: ["dev"]
 
 volumes:
   db-data:
+  vendor:
+  node_modules:

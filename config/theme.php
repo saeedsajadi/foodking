@@ -5,16 +5,93 @@
 | Theme palette
 |--------------------------------------------------------------------------
 |
-| Every value here is a CSS color token exposed by Tailwind (utilities such
+| Every color value here is a CSS token exposed by Tailwind (utilities such
 | as `bg-gold` or `text-cream` resolve to `var(--color-gold)`). The admin
 | appearance page can override any token globally or per site section.
 |
 | `default` is the literal value shipped in resources/css/app.css and
 | `hex` is the closest sRGB equivalent used to seed the color picker.
 |
+| Fonts are referenced by their key from the `fonts` map below. The mapped
+| `family` stack is the only value ever written to the stylesheet, and every
+| family is self-hosted from resources/css/fonts.css (no external request).
+|
 */
 
 return [
+
+    'fonts' => [
+        'playfair-display' => [
+            'label' => 'Playfair Display',
+            'group' => 'Serif',
+            'family' => "'Playfair Display', Georgia, serif",
+        ],
+        'cormorant-garamond' => [
+            'label' => 'Cormorant Garamond',
+            'group' => 'Serif',
+            'family' => "'Cormorant Garamond', Georgia, serif",
+        ],
+        'dm-serif-display' => [
+            'label' => 'DM Serif Display',
+            'group' => 'Serif',
+            'family' => "'DM Serif Display', Georgia, serif",
+        ],
+        'lora' => [
+            'label' => 'Lora',
+            'group' => 'Serif',
+            'family' => "'Lora', Georgia, serif",
+        ],
+        'inter' => [
+            'label' => 'Inter',
+            'group' => 'Sans-serif',
+            'family' => "'Inter', system-ui, sans-serif",
+        ],
+        'manrope' => [
+            'label' => 'Manrope',
+            'group' => 'Sans-serif',
+            'family' => "'Manrope', system-ui, sans-serif",
+        ],
+        'montserrat' => [
+            'label' => 'Montserrat',
+            'group' => 'Sans-serif',
+            'family' => "'Montserrat', system-ui, sans-serif",
+        ],
+        'space-grotesk' => [
+            'label' => 'Space Grotesk',
+            'group' => 'Sans-serif',
+            'family' => "'Space Grotesk', system-ui, sans-serif",
+        ],
+        'outfit' => [
+            'label' => 'Outfit',
+            'group' => 'Sans-serif',
+            'family' => "'Outfit', system-ui, sans-serif",
+        ],
+        'bebas-neue' => [
+            'label' => 'Bebas Neue',
+            'group' => 'Display',
+            'family' => "'Bebas Neue', Impact, sans-serif",
+        ],
+        'vazirmatn' => [
+            'label' => 'Vazirmatn (Persian & Latin)',
+            'group' => 'Persian',
+            'family' => "'Vazirmatn', Tahoma, system-ui, sans-serif",
+        ],
+    ],
+
+    'font_slots' => [
+        'display' => [
+            'label' => 'Heading font',
+            'description' => 'Headings, quotes, badges, and display numerals.',
+            'variable' => '--font-display',
+            'default' => 'playfair-display',
+        ],
+        'body' => [
+            'label' => 'Body font',
+            'description' => 'Paragraphs, navigation, labels, buttons, and form fields.',
+            'variable' => '--font-body',
+            'default' => 'inter',
+        ],
+    ],
 
     'tokens' => [
         'paper' => [

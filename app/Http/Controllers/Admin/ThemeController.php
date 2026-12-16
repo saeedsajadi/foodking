@@ -17,6 +17,8 @@ class ThemeController extends Controller
             'theme' => ThemeSetting::current(),
             'tokens' => config('theme.tokens'),
             'sections' => config('theme.sections'),
+            'fonts' => config('theme.fonts'),
+            'fontSlots' => config('theme.font_slots'),
         ]);
     }
 
@@ -30,26 +32,44 @@ class ThemeController extends Controller
             'sections' => ['nullable', 'array'],
             'sections.*' => ['nullable', 'array'],
             'sections.*.*' => ['nullable', 'string', 'max:80', 'regex:'.ThemeSetting::COLOR_PATTERN],
+            'fonts' => ['nullable', 'array'],
+            'fonts.*' => ['nullable', 'string', 'max:80'],
+            'section_fonts' => ['nullable', 'array'],
+            'section_fonts.*' => ['nullable', 'array'],
+            'section_fonts.*.*' => ['nullable', 'string', 'max:80'],
         ]);
 
         $tokens = array_keys(config('theme.tokens', []));
         $colors = $this->onlyKnownTokens($data['colors'] ?? [], $tokens);
+        $fonts = $this->onlyKnownFonts($data['fonts'] ?? []);
 
         $sections = [];
+        $sectionFonts = [];
         foreach (config('theme.sections', []) as $section => $meta) {
             $values = $this->onlyKnownTokens($data['sections'][$section] ?? [], $meta['tokens']);
 
             if ($values !== []) {
                 $sections[$section] = $values;
             }
+
+            $fontValues = $this->onlyKnownFonts($data['section_fonts'][$section] ?? []);
+
+            if ($fontValues !== []) {
+                $sectionFonts[$section] = $fontValues;
+            }
         }
 
         $theme = ThemeSetting::current();
-        $theme->update(['colors' => $colors, 'sections' => $sections]);
+        $theme->update([
+            'colors' => $colors,
+            'sections' => $sections,
+            'fonts' => $fonts,
+            'section_fonts' => $sectionFonts,
+        ]);
 
-        AuditLog::record('updated', $theme, 'Updated site color theme');
+        AuditLog::record('updated', $theme, 'Updated site theme');
 
-        return back()->with('status', 'Colors saved.');
+        return back()->with('status', 'Theme saved.');
     }
 
     public function reset()
@@ -57,11 +77,16 @@ class ThemeController extends Controller
         $this->authorize('manage-settings');
 
         $theme = ThemeSetting::current();
-        $theme->update(['colors' => [], 'sections' => []]);
+        $theme->update([
+            'colors' => [],
+            'sections' => [],
+            'fonts' => [],
+            'section_fonts' => [],
+        ]);
 
-        AuditLog::record('updated', $theme, 'Reset site color theme');
+        AuditLog::record('updated', $theme, 'Reset site theme');
 
-        return back()->with('status', 'Colors reset to the defaults.');
+        return back()->with('status', 'Theme reset to the defaults.');
     }
 
     /**
@@ -81,6 +106,29 @@ class ThemeController extends Controller
 
             if ($value !== '') {
                 $clean[$token] = $value;
+            }
+        }
+
+        return $clean;
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function onlyKnownFonts(mixed $values): array
+    {
+        if (! is_array($values)) {
+            return [];
+        }
+
+        $available = array_keys(config('theme.fonts', []));
+        $clean = [];
+
+        foreach (config('theme.font_slots', []) as $slot => $meta) {
+            $value = isset($values[$slot]) ? trim((string) $values[$slot]) : '';
+
+            if ($value !== '' && in_array($value, $available, true)) {
+                $clean[$slot] = $value;
             }
         }
 

@@ -16,11 +16,13 @@ class ThemeSetting extends Model
      */
     public const COLOR_PATTERN = '/^(?:#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})|(?:rgb|rgba|hsl|hsla|oklch|oklab|lab|lch|color)\([0-9a-zA-Z.,%\/\s()+-]+\)|[a-zA-Z]{3,20})$/';
 
-    protected $fillable = ['colors', 'sections'];
+    protected $fillable = ['colors', 'sections', 'fonts', 'section_fonts'];
 
     protected $casts = [
         'colors' => 'array',
         'sections' => 'array',
+        'fonts' => 'array',
+        'section_fonts' => 'array',
     ];
 
     public static function current(): self
@@ -28,7 +30,15 @@ class ThemeSetting extends Model
         return static::query()->firstOrCreate([], [
             'colors' => [],
             'sections' => [],
+            'fonts' => [],
+            'section_fonts' => [],
         ]);
+    }
+
+    public static function isFont(mixed $value): bool
+    {
+        return is_string($value)
+            && array_key_exists(trim($value), config('theme.fonts', []));
     }
 
     public static function isColor(mixed $value): bool
@@ -47,15 +57,25 @@ class ThemeSetting extends Model
     {
         $rules = [];
 
-        $global = $this->colorsFor(array_keys(config('theme.tokens', [])), $this->colors);
-        if ($global !== []) {
-            $rules[] = ':root:root{'.$this->declarations($global).'}';
+        $global = $this->declarations(
+            $this->colorsFor(array_keys(config('theme.tokens', [])), $this->colors),
+            $this->fontsFor($this->fonts)
+        );
+        if ($global !== '') {
+            $rules[] = ':root:root{'.$global.'}';
         }
 
         foreach (config('theme.sections', []) as $section => $meta) {
-            $values = $this->colorsFor($meta['tokens'], is_array($this->sections) ? ($this->sections[$section] ?? []) : []);
-            if ($values !== []) {
-                $rules[] = '[data-section="'.$section.'"]{'.$this->declarations($values).'}';
+            $sectionColors = is_array($this->sections) ? ($this->sections[$section] ?? []) : [];
+            $sectionFonts = is_array($this->section_fonts) ? ($this->section_fonts[$section] ?? []) : [];
+
+            $declarations = $this->declarations(
+                $this->colorsFor($meta['tokens'], $sectionColors),
+                $this->fontsFor($sectionFonts)
+            );
+
+            if ($declarations !== '') {
+                $rules[] = '[data-section="'.$section.'"]{'.$declarations.'}';
             }
         }
 
@@ -104,12 +124,45 @@ class ThemeSetting extends Model
     }
 
     /**
-     * @param  array<string, string>  $colors
+     * Resolve the selected font keys to trusted, self-hosted family stacks.
+     *
+     * @return array<string, string>
      */
-    private function declarations(array $colors): string
+    private function fontsFor(mixed $values): array
     {
-        return collect($colors)
-            ->map(fn (string $value, string $token) => "--color-{$token}:{$value}")
-            ->implode(';');
+        if (! is_array($values)) {
+            return [];
+        }
+
+        $available = config('theme.fonts', []);
+        $clean = [];
+
+        foreach (config('theme.font_slots', []) as $slot => $meta) {
+            $key = $values[$slot] ?? null;
+
+            if (self::isFont($key)) {
+                $clean[$slot] = $available[trim($key)]['family'];
+            }
+        }
+
+        return $clean;
+    }
+
+    /**
+     * @param  array<string, string>  $colors
+     * @param  array<string, string>  $fonts
+     */
+    private function declarations(array $colors, array $fonts): string
+    {
+        $declarations = collect($colors)
+            ->map(fn (string $value, string $token) => "--color-{$token}:{$value}");
+
+        foreach (config('theme.font_slots', []) as $slot => $meta) {
+            if (isset($fonts[$slot])) {
+                $declarations->push($meta['variable'].':'.$fonts[$slot]);
+            }
+        }
+
+        return $declarations->implode(';');
     }
 }

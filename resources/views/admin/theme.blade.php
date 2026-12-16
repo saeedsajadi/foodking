@@ -6,12 +6,12 @@
     <div class="mb-6 flex flex-wrap items-start justify-between gap-4">
         <div class="max-w-2xl">
             <p class="text-sm text-charcoal-soft">
-                Every color on the public site is a CSS token. Override a token globally, or give a single
-                section its own palette. Empty fields inherit the global value (or the built-in default).
+                Every color and font on the public site is a CSS token. Override a token globally, or give a single
+                section its own palette and typography. Empty fields inherit the global value (or the built-in default).
             </p>
         </div>
         <div class="flex flex-wrap items-center gap-3">
-            <button type="submit" form="theme-form" class="rounded-full bg-gold px-6 py-3 text-sm font-semibold uppercase tracking-[0.14em] text-ink">Save colors</button>
+            <button type="submit" form="theme-form" class="rounded-full bg-gold px-6 py-3 text-sm font-semibold uppercase tracking-[0.14em] text-ink">Save appearance</button>
             <a href="{{ route('home') }}" target="_blank" rel="noopener" class="text-xs font-semibold uppercase tracking-[0.12em] text-charcoal-soft hover:text-gold">View site &nearr;</a>
         </div>
     </div>
@@ -46,11 +46,40 @@
                 </div>
             </section>
 
+            <section class="rounded-lg border border-line bg-paper p-5">
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                        <h2 class="font-display text-xl font-semibold text-charcoal">Global typography</h2>
+                        <p class="mt-1 text-xs text-charcoal-soft">Applied everywhere, unless a section below overrides the same font slot.</p>
+                    </div>
+                    <span class="rounded-full border border-line px-3 py-1 text-[0.65rem] uppercase tracking-[0.16em] text-charcoal-soft">
+                        {{ count(array_filter($theme->fonts ?? [])) }} override{{ count(array_filter($theme->fonts ?? [])) === 1 ? '' : 's' }}
+                    </span>
+                </div>
+
+                <div class="mt-5 grid gap-3 sm:grid-cols-2">
+                    @foreach($fontSlots as $slot => $meta)
+                        <x-admin.font-field
+                            :name="'fonts['.$slot.']'"
+                            :label="$meta['label']"
+                            :value="$theme->fonts[$slot] ?? null"
+                            :options="$fonts"
+                            :placeholder="'Inherit default ('.$fonts[$meta['default']]['label'].')'"
+                            :help="$meta['description'].' · var('.$meta['variable'].')'"
+                        />
+                    @endforeach
+                </div>
+            </section>
+
             @foreach($sections as $section => $meta)
                 @php
-                    $overrides = collect($meta['tokens'])
+                    $colorOverrides = collect($meta['tokens'])
                         ->filter(fn ($token) => filled($theme->sections[$section][$token] ?? null))
                         ->count();
+                    $fontOverrides = collect(array_keys($fontSlots))
+                        ->filter(fn ($slot) => filled($theme->section_fonts[$section][$slot] ?? null))
+                        ->count();
+                    $overrides = $colorOverrides + $fontOverrides;
                 @endphp
 
                 <details class="group rounded-lg border border-line bg-paper" @if($overrides > 0) open @endif>
@@ -68,18 +97,43 @@
                         </div>
                     </summary>
 
-                    <div class="grid gap-3 border-t border-line p-5 sm:grid-cols-2 2xl:grid-cols-3">
-                        @foreach($meta['tokens'] as $token)
-                            @php $metaToken = $tokens[$token]; @endphp
-                            <x-admin.color-field
-                                :name="'sections['.$section.']['.$token.']'"
-                                :label="$metaToken['label']"
-                                :value="$theme->sections[$section][$token] ?? null"
-                                :default="$metaToken['default']"
-                                :hex="$metaToken['hex']"
-                                :help="'--color-'.$token"
-                            />
-                        @endforeach
+                    <div class="border-t border-line p-5">
+                        <div class="flex flex-wrap items-baseline justify-between gap-2">
+                            <h3 class="text-xs font-semibold uppercase tracking-[0.16em] text-charcoal-soft">Typography</h3>
+                            <span class="text-[0.65rem] text-charcoal-soft/70">{{ $fontOverrides }} font override{{ $fontOverrides === 1 ? '' : 's' }}</span>
+                        </div>
+                        <div class="mt-3 grid gap-3 sm:grid-cols-2">
+                            @foreach($fontSlots as $slot => $metaFont)
+                                <x-admin.font-field
+                                    :name="'section_fonts['.$section.']['.$slot.']'"
+                                    :label="$metaFont['label']"
+                                    :value="$theme->section_fonts[$section][$slot] ?? null"
+                                    :options="$fonts"
+                                    placeholder="Inherit global setting"
+                                    :help="$metaFont['description']"
+                                />
+                            @endforeach
+                        </div>
+                    </div>
+
+                    <div class="border-t border-line p-5">
+                        <div class="flex flex-wrap items-baseline justify-between gap-2">
+                            <h3 class="text-xs font-semibold uppercase tracking-[0.16em] text-charcoal-soft">Colors</h3>
+                            <span class="text-[0.65rem] text-charcoal-soft/70">{{ $colorOverrides }} color override{{ $colorOverrides === 1 ? '' : 's' }}</span>
+                        </div>
+                        <div class="mt-3 grid gap-3 sm:grid-cols-2 2xl:grid-cols-3">
+                            @foreach($meta['tokens'] as $token)
+                                @php $metaToken = $tokens[$token]; @endphp
+                                <x-admin.color-field
+                                    :name="'sections['.$section.']['.$token.']'"
+                                    :label="$metaToken['label']"
+                                    :value="$theme->sections[$section][$token] ?? null"
+                                    :default="$metaToken['default']"
+                                    :hex="$metaToken['hex']"
+                                    :help="'--color-'.$token"
+                                />
+                            @endforeach
+                        </div>
                     </div>
                 </details>
             @endforeach
@@ -103,10 +157,10 @@
                 ></iframe>
             </div>
 
-            <form id="theme-reset-form" method="POST" action="{{ route('admin.theme.reset') }}" onsubmit="return confirm('Reset every color override back to the built-in palette?')">
+            <form id="theme-reset-form" method="POST" action="{{ route('admin.theme.reset') }}" onsubmit="return confirm('Reset every color and font override back to the built-in defaults?')">
                 @csrf
                 @method('DELETE')
-                <button type="submit" class="w-full rounded-md border border-line bg-paper px-4 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-burgundy transition-colors hover:border-burgundy">Reset all colors</button>
+                <button type="submit" class="w-full rounded-md border border-line bg-paper px-4 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-burgundy transition-colors hover:border-burgundy">Reset colors &amp; fonts</button>
             </form>
         </aside>
     </div>
@@ -126,12 +180,18 @@
             const config = @js([
                 'tokens' => collect(config('theme.tokens'))->map(fn (array $token) => ['default' => $token['default']]),
                 'sections' => collect(config('theme.sections'))->map(fn (array $section) => ['tokens' => $section['tokens']]),
+                'fonts' => collect(config('theme.fonts'))->map(fn (array $font) => ['family' => $font['family']]),
+                'fontSlots' => collect(config('theme.font_slots'))->map(fn (array $slot) => [
+                    'variable' => $slot['variable'],
+                    'default' => $slot['default'],
+                ]),
             ]);
 
             const colorPattern = /^(?:#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})|(?:rgb|rgba|hsl|hsla|oklch|oklab|lab|lch|color)\([0-9a-zA-Z.,%\/\s()+-]+\)|[a-zA-Z]{3,20})$/;
 
             const inputFor = (name) => form.querySelector(`[data-color-text="${name}"]`);
             const pickerFor = (name) => form.querySelector(`[data-color-picker="${name}"]`);
+            const selectFor = (name) => form.querySelector(`select[name="${name}"]`);
 
             const valueOf = (name) => {
                 const value = inputFor(name)?.value.trim() ?? '';
@@ -139,11 +199,29 @@
                 return colorPattern.test(value) ? value : null;
             };
 
+            const fontKeyOf = (name) => {
+                const value = selectFor(name)?.value.trim() ?? '';
+
+                return config.fonts[value] ? value : null;
+            };
+
+            const resolveFontKey = (slot, section = null) => {
+                const sectionKey = section ? fontKeyOf(`section_fonts[${section}][${slot}]`) : null;
+
+                return sectionKey ?? fontKeyOf(`fonts[${slot}]`) ?? config.fontSlots[slot].default;
+            };
+
+            const fontFamilyOf = (slot, section = null) => config.fonts[resolveFontKey(slot, section)].family;
+
             const buildCss = () => {
                 const global = [];
 
                 Object.entries(config.tokens).forEach(([token, meta]) => {
                     global.push(`--color-${token}:${valueOf(`colors[${token}]`) ?? meta.default}`);
+                });
+
+                Object.entries(config.fontSlots).forEach(([slot, meta]) => {
+                    global.push(`${meta.variable}:${fontFamilyOf(slot)}`);
                 });
 
                 let css = `:root:root{${global.join(';')}}`;
@@ -156,10 +234,36 @@
                         return `--color-${token}:${override ?? fallback}`;
                     });
 
+                    Object.entries(config.fontSlots).forEach(([slot, metaSlot]) => {
+                        declarations.push(`${metaSlot.variable}:${fontFamilyOf(slot, section)}`);
+                    });
+
                     css += `[data-section="${section}"]{${declarations.join(';')}}`;
                 });
 
                 return css;
+            };
+
+            const syncFontSamples = () => {
+                form.querySelectorAll('[data-font-select]').forEach((select) => {
+                    const name = select.dataset.fontSelect;
+                    const sample = form.querySelector(`[data-font-sample="${name}"]`);
+
+                    if (!sample) {
+                        return;
+                    }
+
+                    const sectionMatch = name.match(/^section_fonts\[([^\]]+)\]\[([^\]]+)\]$/);
+                    const globalMatch = name.match(/^fonts\[([^\]]+)\]$/);
+
+                    if (sectionMatch) {
+                        sample.style.fontFamily = fontFamilyOf(sectionMatch[2], sectionMatch[1]);
+                    } else if (globalMatch) {
+                        sample.style.fontFamily = fontFamilyOf(globalMatch[1]);
+                    } else if (config.fonts[select.value]) {
+                        sample.style.fontFamily = config.fonts[select.value].family;
+                    }
+                });
             };
 
             const applyPreview = () => {
@@ -220,7 +324,15 @@
                     }
                 }
 
+                syncFontSamples();
                 applyPreview();
+            });
+
+            form.addEventListener('change', (event) => {
+                if (event.target.matches('[data-font-select]')) {
+                    syncFontSamples();
+                    applyPreview();
+                }
             });
 
             form.addEventListener('click', (event) => {
@@ -251,7 +363,7 @@
 
                     const section = resetSection.dataset.resetSection;
 
-                    form.querySelectorAll(`[name^="sections[${section}]"]`).forEach((input) => {
+                    form.querySelectorAll(`[name^="sections[${section}]"], [name^="section_fonts[${section}]"]`).forEach((input) => {
                         input.value = '';
 
                         const picker = pickerFor(input.name);
@@ -261,9 +373,12 @@
                         }
                     });
 
+                    syncFontSamples();
                     applyPreview();
                 }
             });
+
+            syncFontSamples();
         })();
     </script>
 @endpush
