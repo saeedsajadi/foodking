@@ -34,6 +34,20 @@ class ProductPageTest extends TestCase
         $response->assertSee('Request a Quote');
     }
 
+    public function test_product_page_anchor_links_navigate_back_to_home_sections(): void
+    {
+        $product = Product::query()->where('slug', 'mazafati')->firstOrFail();
+        $home = route('home');
+
+        $response = $this->get('/products/'.$product->slug);
+
+        $response->assertOk();
+        foreach (['story', 'journey', 'catalog', 'wholesale'] as $anchor) {
+            $response->assertSee('href="'.$home.'#'.$anchor.'"', false);
+            $response->assertDontSee('href="#'.$anchor.'"', false);
+        }
+    }
+
     public function test_draft_product_returns_404(): void
     {
         $product = Product::query()->firstOrFail();

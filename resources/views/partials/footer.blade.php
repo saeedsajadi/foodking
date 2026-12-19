@@ -1,6 +1,9 @@
 @php
     $logo = $settings?->logoUrl() ?? asset('images/fk-logo-full-transparent.png');
     $siteName = $settings?->site_name ?? 'Food King';
+    $resolveHref = fn (string $href): string => str_starts_with($href, '#') && ! request()->routeIs('home')
+        ? route('home').$href
+        : $href;
 @endphp
 <footer data-section="footer" data-footer class="border-t border-ink-line/60 bg-ink">
     <div class="mx-auto max-w-[110rem] px-5 py-20 sm:px-8">
@@ -19,7 +22,7 @@
                 <p class="text-xs uppercase tracking-[0.2em] text-cream/45">{{ $footer->explore_heading }}</p>
                 <ul class="mt-5 space-y-3 text-sm text-cream/70">
                     @foreach($footerLinks as $link)
-                        <li><a href="{{ $link->href }}" class="transition-colors hover:text-gold" @if($link->open_in_new_tab) target="_blank" rel="noopener noreferrer" @endif>{{ $link->label }}</a></li>
+                        <li><a href="{{ $resolveHref($link->href) }}" class="transition-colors hover:text-gold" @if($link->open_in_new_tab) target="_blank" rel="noopener noreferrer" @endif>{{ $link->label }}</a></li>
                     @endforeach
                 </ul>
             </div>

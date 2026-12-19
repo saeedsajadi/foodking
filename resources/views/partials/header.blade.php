@@ -2,6 +2,9 @@
     $headerStartsScrolled = $headerStartsScrolled ?? false;
     $logo = $settings?->logoUrl();
     $siteName = $settings?->site_name ?? 'Food King';
+    $resolveHref = fn (string $href): string => str_starts_with($href, '#') && ! request()->routeIs('home')
+        ? route('home').$href
+        : $href;
 @endphp
 <header data-section="header" data-site-header data-scrolled="{{ $headerStartsScrolled ? 'true' : 'false' }}" data-start-scrolled="{{ $headerStartsScrolled ? 'true' : 'false' }}" x-data="siteHeader" class="site-header fixed inset-x-0 top-0 z-50 border-b border-transparent transition-colors duration-500">
     <div class="mx-auto flex max-w-[110rem] items-center justify-between px-5 py-3 sm:px-8 md:py-4">
@@ -16,7 +19,7 @@
 
         <nav class="hidden items-center gap-9 md:flex" aria-label="Primary">
             @foreach($headerLinks as $link)
-                <a href="{{ $link->href }}" @if($link->open_in_new_tab) target="_blank" rel="noopener noreferrer" @endif class="site-nav-link group relative text-xs font-medium uppercase tracking-[0.2em] transition-colors">
+                <a href="{{ $resolveHref($link->href) }}" @if($link->open_in_new_tab) target="_blank" rel="noopener noreferrer" @endif class="site-nav-link group relative text-xs font-medium uppercase tracking-[0.2em] transition-colors">
                     {{ $link->label }}
                     <span class="absolute -bottom-1 left-0 h-px w-0 bg-gold transition-all duration-500 group-hover:w-full"></span>
                 </a>
@@ -25,7 +28,7 @@
 
         <div class="flex items-center gap-3">
             @if($settings?->header_cta_label && $settings?->header_cta_href)
-                <a href="{{ $settings->header_cta_href }}" class="site-header-cta hidden rounded-full px-5 py-2 text-xs font-semibold uppercase tracking-[0.18em] transition-all duration-300 sm:inline-block">
+                <a href="{{ $resolveHref($settings->header_cta_href) }}" class="site-header-cta hidden rounded-full px-5 py-2 text-xs font-semibold uppercase tracking-[0.18em] transition-all duration-300 sm:inline-block">
                     {{ $settings->header_cta_label }}
                 </a>
             @endif
@@ -41,12 +44,12 @@
     <nav id="mobile-menu" x-show="open" x-cloak x-transition.opacity.duration.300ms class="border-t border-line bg-paper md:hidden" aria-label="Mobile">
         <div class="flex flex-col gap-1 px-5 py-4 sm:px-8">
             @foreach($headerLinks as $link)
-                <a href="{{ $link->href }}" @if($link->open_in_new_tab) target="_blank" rel="noopener noreferrer" @endif @click="close()" class="rounded-sm px-2 py-3 text-sm font-medium uppercase tracking-[0.16em] text-charcoal/80 transition-colors hover:text-charcoal">
+                <a href="{{ $resolveHref($link->href) }}" @if($link->open_in_new_tab) target="_blank" rel="noopener noreferrer" @endif @click="close()" class="rounded-sm px-2 py-3 text-sm font-medium uppercase tracking-[0.16em] text-charcoal/80 transition-colors hover:text-charcoal">
                     {{ $link->label }}
                 </a>
             @endforeach
             @if($settings?->header_cta_label && $settings?->header_cta_href)
-                <a href="{{ $settings->header_cta_href }}" @click="close()" class="mt-2 rounded-full bg-burgundy px-5 py-3 text-center text-xs font-semibold uppercase tracking-[0.18em] text-cream">
+                <a href="{{ $resolveHref($settings->header_cta_href) }}" @click="close()" class="mt-2 rounded-full bg-burgundy px-5 py-3 text-center text-xs font-semibold uppercase tracking-[0.18em] text-cream">
                     {{ $settings->header_cta_label }}
                 </a>
             @endif
